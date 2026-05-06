@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>英语词汇答题</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>英语词汇答题</h1>
+        <p id="progressText">第 1 / 0 题</p>
+      </div>
+      <div class="top-actions">
+        <button id="codexBtn" class="icon-button" type="button" aria-label="图鉴" title="图鉴">
+          <span class="codex-icon" aria-hidden="true"></span>
+          <span>图鉴</span>
+        </button>
+        <button id="reviewBtn" class="icon-button" type="button" aria-label="复习表" title="复习表">
+          <span class="review-icon" aria-hidden="true"></span>
+          <span>复习表</span>
+        </button>
+        <button id="answerSheetBtn" class="icon-button" type="button" aria-label="答题卡" title="答题卡">
+          <span class="sheet-icon" aria-hidden="true"></span>
+          <span>答题卡</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="reward-strip" aria-label="闯关奖励">
+      <div class="reward-stat">
+        <span>闯关</span>
+        <strong id="stageText">第 1 关</strong>
+      </div>
+      <div class="reward-stat">
+        <span>首次答对</span>
+        <strong id="correctRewardText">0 题</strong>
+      </div>
+      <div class="reward-stat">
+        <span>抽奖券</span>
+        <strong id="ticketText">0 张</strong>
+      </div>
+      <div class="reward-stat">
+        <span>保底进度</span>
+        <strong id="pityText">0 / 5</strong>
+      </div>
+      <button id="drawBtn" class="draw-button" type="button">抽取碎片</button>
+    </section>
+
+    <section id="quizPanel" class="quiz-panel" aria-live="polite">
+      <div class="question-head">
+        <span id="questionNumber" class="question-number">1</span>
+        <span id="statePill" class="state-pill">未作答</span>
+      </div>
+      <h2 id="questionText" class="question-text"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback" role="status"></div>
+    </section>
+
+    <footer class="nav-row">
+      <button id="prevBtn" class="nav-button" type="button">上一题</button>
+      <button id="nextBtn" class="nav-button primary" type="button">下一题</button>
+    </footer>
+  </main>
+
+  <button id="rewardPopup" class="reward-popup" type="button" hidden>
+    <span class="reward-popup-badge" aria-hidden="true"></span>
+    <span class="reward-popup-copy">
+      <strong id="rewardPopupTitle">恭喜获得奖励</strong>
+      <span id="rewardPopupText">点击立即抽取碎片</span>
+    </span>
+  </button>
+
+  <div id="sheetOverlay" class="overlay" hidden>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <header class="sheet-header">
+        <div>
+          <h2 id="sheetTitle">答题卡</h2>
+          <p id="sheetSummary"></p>
+        </div>
+        <button id="closeSheetBtn" class="close-button" type="button" aria-label="关闭答题卡">×</button>
+      </header>
+      <div id="answerGrid" class="answer-grid"></div>
+    </section>
+  </div>
+
+  <div id="codexOverlay" class="overlay" hidden>
+    <section class="codex-panel" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+      <header class="sheet-header">
+        <div>
+          <div class="codex-title-row">
+            <h2 id="codexTitle">图鉴收集</h2>
+            <button id="ownedGalleryBtn" class="owned-gallery-button" type="button" aria-expanded="false" aria-controls="ownedGalleryPanel">已获得图鉴</button>
+            <button id="rulesBtn" class="help-button" type="button" aria-expanded="false" aria-controls="rulesPanel" aria-label="查看图鉴规则">?</button>
+          </div>
+          <p id="codexSummary"></p>
+        </div>
+        <button id="closeCodexBtn" class="close-button" type="button" aria-label="关闭图鉴">×</button>
+      </header>
+      <div id="rulesPanel" class="rules-panel" hidden>
+        <strong>图鉴规则</strong>
+        <p>每首次答对 5 题获得 1 张抽奖券；每完成 20 题闯关额外获得 1 张抽奖券。</p>
+        <p>抽到未拥有碎片会点亮拼图；抽到重复碎片会转化为 1 个幸运尘。</p>
+        <p>每关对应 pic 里的一个文件夹，每个文件夹固定 6 张图片。全部收齐后会出现晋级地图，小毛毛移动到下一关，并开启下一文件夹的新图片集。</p>
+        <p>10 个幸运尘可以兑换 1 张抽奖券。连续 4 次没有新碎片后，第 5 抽必定获得未拥有碎片，这就是保底。</p>
+      </div>
+      <div id="ownedGalleryPanel" class="owned-gallery-panel" hidden>
+        <div class="owned-gallery-head">
+          <strong>已获得完整图鉴</strong>
+          <span id="ownedGallerySummary"></span>
+        </div>
+        <div id="ownedGalleryGrid" class="owned-gallery-grid"></div>
+      </div>
+      <div id="chapterMapPanel" class="chapter-map-panel" hidden>
+        <div class="chapter-map-copy">
+          <strong id="chapterMapTitle">本章图鉴已完成</strong>
+          <span id="chapterMapText">小毛毛准备前往下一站，开启新的 6 张图片收集。</span>
+        </div>
+        <div id="chapterMap" class="chapter-map" aria-label="晋级地图"></div>
+        <button id="promoteBtn" class="promote-button" type="button">晋级下一站</button>
+      </div>
+      <div id="drawResult" class="draw-result" hidden></div>
+      <div id="cardViewer" class="card-viewer" hidden>
+        <div class="card-viewer-head">
+          <strong id="cardViewerTitle"></strong>
+          <button id="closeCardViewerBtn" class="viewer-close-button" type="button" aria-label="关闭整图">×</button>
+        </div>
+        <div id="cardViewerStage" class="card-viewer-stage">
+          <img id="cardViewerImage" alt="">
+          <div id="cardViewerPieces" class="mosaic-pieces"></div>
+        </div>
+      </div>
+      <div id="codexGrid" class="codex-grid"></div>
+      <div class="reward-log-wrap">
+        <h3>最近奖励</h3>
+        <div id="rewardLog" class="reward-log"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="reviewOverlay" class="overlay" hidden>
+    <section class="review-panel" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+      <header class="sheet-header">
+        <div>
+          <h2 id="reviewTitle">复习表</h2>
+          <p id="reviewSummary"></p>
+        </div>
+        <button id="closeReviewBtn" class="close-button" type="button" aria-label="关闭复习表">×</button>
+      </header>
+      <div class="review-tools">
+        <input id="reviewSearch" class="review-search" type="search" placeholder="搜索单词、音标或释义">
+        <button id="showMarkedBtn" class="filter-button" type="button">只看重点</button>
+      </div>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script src="./pic/levels.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
